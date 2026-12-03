@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in Termnix does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please check that the problem is still present in the latest release. Remove host names, addresses and credentials from anything you attach. Report vulnerabilities privately as described in SECURITY.md, not here.
+  - type: input
+    id: version
+    attributes:
+      label: Termnix version
+      description: Shown in Settings, or by `flatpak info io.github.nir0k.Termnix`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      placeholder: Fedora 44, GNOME on Wayland
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      description: Which kind of connection is affected?
+      options:
+        - SSH
+        - SFTP
+        - Telnet
+        - Serial
+        - None of them
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open an SSH session
+        2. Split the tab
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead; screenshots and error messages help.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Output of `flatpak run io.github.nir0k.Termnix -v` started from a terminal, if it shows anything relevant.
+      render: text

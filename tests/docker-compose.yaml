@@ -1,0 +1,38 @@
+# Disposable test stand: an SSH and a Telnet server with the programs a terminal is checked with
+# (htop, vim, tmux, mc), and a second SSH server reached only through the first, for jump hosts.
+# Everything it stores lives in the containers and goes with `docker compose down`.
+name: termnix-test
+
+services:
+  stand:
+    build: ./stand
+    pull_policy: build
+    ports:
+      - "127.0.0.1:2222:22"
+      - "127.0.0.1:2323:23"
+    environment:
+      # Optional public keys for the key sign-in method, one per line; a key on a security key
+      # (sk-ssh-ed25519@openssh.com) works too.
+      TERMNIX_AUTHORIZED_KEYS: ${TERMNIX_AUTHORIZED_KEYS:-}
+    networks: [default, inside]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  # The same server without published ports: only `stand` reaches it, as `inner:22`.
+  inner:
+    build: ./stand
+    pull_policy: build
+    hostname: inner
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+networks:
+  inside:
+    internal: true

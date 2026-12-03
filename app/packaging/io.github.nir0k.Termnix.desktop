@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Termnix
+GenericName=Remote Connection Manager
+GenericName[ru]=Менеджер подключений
+Comment=Connect over SSH, SFTP, Telnet and serial ports
+Comment[ru]=Подключения по SSH, SFTP, Telnet и к последовательным портам
+Exec=termnix
+Icon=io.github.nir0k.Termnix
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=ssh;sftp;telnet;serial;terminal;console;
+Keywords[ru]=ssh;sftp;telnet;терминал;консоль;последовательный порт;
+StartupNotify=true
+SingleMainWindow=true

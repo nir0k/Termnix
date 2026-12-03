@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nir0k.Termnix</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <name>Termnix</name>
+  <summary>Connect over SSH, SFTP, Telnet and serial ports</summary>
+  <summary xml:lang="ru">Подключения по SSH, SFTP, Telnet и к последовательным портам</summary>
+  <description>
+    <p>Termnix keeps your hosts in nested collections and connects to them over SSH, Telnet or a serial port, each connection in a tab that can be split into panes. Files go over SFTP on the same connection.</p>
+    <p xml:lang="ru">Termnix хранит хосты во вложенных коллекциях и подключается к ним по SSH, Telnet или через последовательный порт; каждое подключение открывается во вкладке, которую можно разделить на панели. Файлы передаются по SFTP через то же подключение.</p>
+    <p>Credentials are kept in an encrypted library and shared between hosts. The app, collections and hosts can be locked with a password or a FIDO2 security key.</p>
+    <p xml:lang="ru">Данные для входа хранятся в зашифрованной библиотеке и используются несколькими хостами. Приложение, коллекции и хосты можно защитить паролем или ключом безопасности FIDO2.</p>
+  </description>
+  <developer id="io.github.nir0k">
+    <name>nir0k</name>
+  </developer>
+  <launchable type="desktop-id">io.github.nir0k.Termnix.desktop</launchable>
+  <url type="homepage">https://github.com/nir0k/Termnix</url>
+  <url type="bugtracker">https://github.com/nir0k/Termnix/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Nested collections and an SSH session in a terminal</caption>
+      <caption xml:lang="ru">Вложенные коллекции и сеанс SSH в терминале</caption>
+      <image>https://raw.githubusercontent.com/nir0k/Termnix/v@PROJECT_VERSION@/docs/screenshots/main.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>A host's files and the local files in the dark theme</caption>
+      <caption xml:lang="ru">Файлы хоста и локальные файлы в тёмной теме</caption>
+      <image>https://raw.githubusercontent.com/nir0k/Termnix/v@PROJECT_VERSION@/docs/screenshots/files-dark.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <provides>
+    <binary>termnix</binary>
+  </provides>
+  <releases>
+    <release version="@PROJECT_VERSION@" date="@TERMNIX_RELEASE_DATE@"/>
+  </releases>
+</component>

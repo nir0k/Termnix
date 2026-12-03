@@ -1,0 +1,128 @@
+# Generated from io.github.nir0k.Termnix.yml.in by build-flatpak.sh, which stamps the version from
+# VERSION and packs the working tree into the archive the termnix module builds.
+id: io.github.nir0k.Termnix
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: termnix
+# The permissions of the application.
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Connections to hosts.
+  - --share=network
+  # Serial ports and FIDO2 security keys; Flathub accepts no narrower USB permission.
+  - --device=all
+  # The local side of the Files tab, key files and export files.
+  - --filesystem=home
+  # The SSH agent.
+  - --socket=ssh-auth
+  # The app lock locks with the screen and before sleep: logind's session and manager signals.
+  - --system-talk-name=org.freedesktop.login1
+  # The tray icon.
+  - --talk-name=org.kde.StatusNotifierWatcher
+  - --own-name=org.kde.StatusNotifierItem-2-1
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /share/man
+  - '*.a'
+modules:
+  # libfido2's CBOR codec; not in the runtime.
+  - name: libcbor
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DWITH_EXAMPLES=OFF
+    license-files:
+      - LICENSE.md
+    sources:
+      - type: archive
+        url: https://github.com/PJK/libcbor/archive/refs/tags/v0.13.0.tar.gz
+        sha256: 95a7f0dd333fd1dce3e4f92691ca8be38227b27887599b21cd3c4f6d6a7abb10
+
+  # FIDO2 security keys: hmac-secret for unlocking, and libssh's keys on security keys.
+  - name: libfido2
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      # Release would add -D_FORTIFY_SOURCE=2, which clashes with the SDK's level 3 under the
+      # library's -Werror; the SDK's flags already optimise and fortify.
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DBUILD_EXAMPLES=OFF
+      - -DBUILD_MANPAGES=OFF
+      - -DBUILD_TOOLS=OFF
+      - -DBUILD_TESTS=OFF
+      - -DBUILD_STATIC_LIBS=OFF
+    license-files:
+      - LICENSE
+    sources:
+      - type: archive
+        url: https://developers.yubico.com/libfido2/Releases/libfido2-1.16.0.tar.gz
+        sha256: 8c2b6fb279b5b42e9ac92ade71832e485852647b53607c43baaafbbcecea04e4
+
+  # SSH and SFTP, with keys on security keys; the KDE runtime has no libssh. Termnix is a client.
+  - name: libssh
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DWITH_SERVER=OFF
+      - -DWITH_GSSAPI=OFF
+      - -DWITH_EXAMPLES=OFF
+      - -DWITH_FIDO2=ON
+    license-files:
+      - COPYING
+    sources:
+      - type: archive
+        url: https://www.libssh.org/files/0.12/libssh-0.12.2.tar.xz
+        sha256: 49560f677d96e3706a904ac2de1116e25f3680937d51e5c92198fcba4a1c1e9f
+
+  # The terminal emulation. It is built with Zig, a build tool only: the official Linux release is
+  # unpacked next to the sources and nothing of it is installed. The dependency archive holds the
+  # Zig packages the library needs, so the build runs without the network.
+  - name: libghostty-vt
+    buildsystem: simple
+    build-commands:
+      - >-
+        ZIG_GLOBAL_CACHE_DIR="$PWD/zig-cache" ./zig/zig build --prefix /app
+        --system "$PWD/deps" -Doptimize=ReleaseFast -Dcpu=baseline
+    license-files:
+      - LICENSE
+    sources:
+      - type: archive
+        url: https://release.files.ghostty.org/libghostty-vt/1.0.2/libghostty-vt-1.0.2.tar.gz
+        sha256: 1dcafa8a3357f3a6bbf4f2696e61de611400c5469518716793dfffd35f008b3e
+      - type: archive
+        url: https://release.files.ghostty.org/libghostty-vt/1.0.2/libghostty-vt-1.0.2-deps.tar.gz
+        sha256: c56156dbea82fdf71f13bf0d704cdf4393b6a04208d7f9691e0d7f60c7f9ca4d
+        dest: deps
+      - type: archive
+        url: https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+        sha256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+        dest: zig
+        only-arches:
+          - x86_64
+
+  - name: termnix
+    buildsystem: cmake-ninja
+    builddir: true
+    subdir: app
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    run-tests: true
+    build-options:
+      env:
+        QT_QPA_PLATFORM: offscreen
+    license-files:
+      - LICENSE
+    sources:
+      - type: archive
+        path: termnix-@VERSION@.tar.gz
+        # The checksum makes flatpak-builder rebuild Termnix whenever the archive changes; a
+        # local archive without one is taken from the cache even when its content differs.
+        sha256: @SHA256@

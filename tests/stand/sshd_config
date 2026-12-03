@@ -1,0 +1,16 @@
+# The SSH server of the test stand: password, keyboard-interactive, public keys (also on
+# security keys) and certificates signed by the stand's user CA.
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication yes
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+TrustedUserCAKeys /etc/ssh/user_ca.pub
+AllowTcpForwarding yes
+# The tests sign in with wrong passwords on purpose: the address they come from stays welcome.
+PerSourcePenalties no
+Subsystem sftp internal-sftp

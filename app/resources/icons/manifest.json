@@ -1,0 +1,407 @@
+{
+  "design_system_version": "3.6.0",
+  "groups": [
+    {
+      "id": "glyphs",
+      "title": "Termnix's glyphs: the design system's glyphs",
+      "icons": [
+        {
+          "name": "Add",
+          "source": "Custom",
+          "use": "Create or add"
+        },
+        {
+          "name": "ArrowUp",
+          "source": "Custom",
+          "use": "Increase compared with a previous period"
+        },
+        {
+          "name": "Camera",
+          "source": "Custom",
+          "use": "Camera"
+        },
+        {
+          "name": "Check",
+          "source": "Custom",
+          "use": "Confirm; current choice; selected marker"
+        },
+        {
+          "name": "ChevronDown",
+          "source": "Custom",
+          "use": "Open a choice; expand a section"
+        },
+        {
+          "name": "ChevronRight",
+          "source": "Custom",
+          "mirror": true,
+          "use": "Next period or page; row that opens a screen"
+        },
+        {
+          "name": "ChevronUp",
+          "source": "Custom",
+          "use": "Collapse a section"
+        },
+        {
+          "name": "Close",
+          "source": "Custom",
+          "use": "Close a viewer, dialog, search or selection"
+        },
+        {
+          "name": "Cloud",
+          "source": "Custom",
+          "use": "A choice of the icon picker for notes, collections and similar items"
+        },
+        {
+          "name": "Copy",
+          "source": "Custom",
+          "use": "Copy to the clipboard"
+        },
+        {
+          "name": "Cpu",
+          "source": "Custom",
+          "use": "Processor, hardware"
+        },
+        {
+          "name": "Database",
+          "source": "Custom",
+          "use": "Database"
+        },
+        {
+          "name": "Delete",
+          "source": "Custom",
+          "use": "Delete or remove"
+        },
+        {
+          "name": "Desktop",
+          "source": "Custom",
+          "use": "Desktop computer"
+        },
+        {
+          "name": "Disconnect",
+          "source": "Custom",
+          "use": "Disconnect an integration"
+        },
+        {
+          "name": "Docker",
+          "source": "Custom",
+          "use": "Docker, containers"
+        },
+        {
+          "name": "Download",
+          "source": "Custom",
+          "use": "Download a file"
+        },
+        {
+          "name": "Duplicate",
+          "source": "Custom",
+          "use": "Create a copy of an item"
+        },
+        {
+          "name": "Edit",
+          "source": "Custom",
+          "use": "Edit"
+        },
+        {
+          "name": "Error",
+          "source": "Custom",
+          "use": "Error message; failed item"
+        },
+        {
+          "name": "Favorite",
+          "source": "Custom",
+          "use": "Not a favourite (toggle off state); empty rating"
+        },
+        {
+          "name": "FavoriteFilled",
+          "source": "Custom",
+          "use": "Favourite (toggle on state); rating"
+        },
+        {
+          "name": "File",
+          "source": "Custom",
+          "use": "A file without a more specific type"
+        },
+        {
+          "name": "FileCode",
+          "source": "Custom",
+          "use": "Source code or structured text"
+        },
+        {
+          "name": "FileZip",
+          "source": "Custom",
+          "use": "An archive"
+        },
+        {
+          "name": "Firewall",
+          "source": "Custom",
+          "use": "Firewall; an item icon of collections and hosts"
+        },
+        {
+          "name": "Focus",
+          "source": "Custom",
+          "use": "Enter a focus mode that shows only the content being edited"
+        },
+        {
+          "name": "FocusExit",
+          "source": "Custom",
+          "use": "Leave the focus mode"
+        },
+        {
+          "name": "Folder",
+          "source": "Custom",
+          "use": "Folder, collection"
+        },
+        {
+          "name": "FolderAdd",
+          "source": "Custom",
+          "use": "New folder"
+        },
+        {
+          "name": "Globe",
+          "source": "Custom",
+          "use": "Country, website"
+        },
+        {
+          "name": "HardDrive",
+          "source": "Custom",
+          "use": "Hard drive, storage device"
+        },
+        {
+          "name": "Hide",
+          "source": "Custom",
+          "use": "Hide a value; private marker"
+        },
+        {
+          "name": "Info",
+          "source": "Custom",
+          "use": "Information message"
+        },
+        {
+          "name": "Key",
+          "source": "Custom",
+          "use": "API token or credential"
+        },
+        {
+          "name": "Keyboard",
+          "source": "Custom",
+          "use": "Keyboard shortcuts in settings"
+        },
+        {
+          "name": "Kubernetes",
+          "source": "Custom",
+          "use": "Kubernetes"
+        },
+        {
+          "name": "Laptop",
+          "source": "Custom",
+          "use": "Office, study"
+        },
+        {
+          "name": "Link",
+          "source": "Custom",
+          "use": "Link to another item; share link"
+        },
+        {
+          "name": "Linux",
+          "source": "Custom",
+          "use": "Linux"
+        },
+        {
+          "name": "Lock",
+          "source": "Custom",
+          "use": "Locked or restricted content"
+        },
+        {
+          "name": "Mail",
+          "source": "Custom",
+          "use": "Mail server"
+        },
+        {
+          "name": "More",
+          "source": "Custom",
+          "use": "Overflow menu of secondary actions"
+        },
+        {
+          "name": "Nas",
+          "source": "Custom",
+          "use": "Network storage"
+        },
+        {
+          "name": "OpenExternal",
+          "source": "Custom",
+          "use": "Open in another application or the browser"
+        },
+        {
+          "name": "Palette",
+          "source": "Custom",
+          "use": "A choice of the icon picker for notes, collections and similar items"
+        },
+        {
+          "name": "Paste",
+          "source": "Custom",
+          "use": "Paste from the clipboard"
+        },
+        {
+          "name": "Play",
+          "source": "Custom",
+          "use": "Play or start"
+        },
+        {
+          "name": "Printer",
+          "source": "Custom",
+          "use": "Printer"
+        },
+        {
+          "name": "Profile",
+          "source": "Custom",
+          "use": "Profile menu entry; avatar placeholder"
+        },
+        {
+          "name": "RaspberryPi",
+          "source": "Custom",
+          "use": "Raspberry Pi, single-board computer"
+        },
+        {
+          "name": "Reconnect",
+          "source": "Custom",
+          "use": "Connect again"
+        },
+        {
+          "name": "Refresh",
+          "source": "Custom",
+          "use": "Reload data"
+        },
+        {
+          "name": "Rocket",
+          "source": "Custom",
+          "use": "A choice of the icon picker for notes, collections and similar items"
+        },
+        {
+          "name": "Router",
+          "source": "Custom",
+          "use": "Router, network device; an item icon of collections and hosts"
+        },
+        {
+          "name": "Save",
+          "source": "Custom",
+          "use": "Save changes"
+        },
+        {
+          "name": "Search",
+          "source": "Custom",
+          "use": "Search"
+        },
+        {
+          "name": "Security",
+          "source": "Custom",
+          "use": "Password, sessions, tokens"
+        },
+        {
+          "name": "Server",
+          "source": "Custom",
+          "use": "Server address; connection"
+        },
+        {
+          "name": "Settings",
+          "source": "Custom",
+          "use": "Settings menu entry"
+        },
+        {
+          "name": "Shield",
+          "source": "Custom",
+          "use": "Shield, protected system; an item icon of collections and hosts"
+        },
+        {
+          "name": "Show",
+          "source": "Custom",
+          "use": "Reveal a hidden value; make visible"
+        },
+        {
+          "name": "SidebarHide",
+          "source": "Custom",
+          "use": "Hide the side panel"
+        },
+        {
+          "name": "SidebarShow",
+          "source": "Custom",
+          "use": "Show a collapsed side panel"
+        },
+        {
+          "name": "Split",
+          "source": "Custom",
+          "use": "Split a window"
+        },
+        {
+          "name": "StatusError",
+          "source": "Custom",
+          "use": "Integration or sync status: failing"
+        },
+        {
+          "name": "StatusOk",
+          "source": "Custom",
+          "use": "Integration or sync status: working"
+        },
+        {
+          "name": "Switch",
+          "source": "Custom",
+          "use": "Network switch"
+        },
+        {
+          "name": "Terminal",
+          "source": "Custom",
+          "use": "A choice of the icon picker for notes, collections and similar items"
+        },
+        {
+          "name": "Theme",
+          "source": "Custom",
+          "use": "Light/dark theme"
+        },
+        {
+          "name": "Tools",
+          "source": "Custom",
+          "use": "A choice of the icon picker for notes, collections and similar items"
+        },
+        {
+          "name": "Upload",
+          "source": "Custom",
+          "use": "Upload or import a file"
+        },
+        {
+          "name": "UsbDrive",
+          "source": "Custom",
+          "use": "USB drive"
+        },
+        {
+          "name": "VirtualMachine",
+          "source": "Custom",
+          "use": "Virtual machine"
+        },
+        {
+          "name": "Vpn",
+          "source": "Custom",
+          "use": "VPN, tunnel"
+        },
+        {
+          "name": "Warning",
+          "source": "Custom",
+          "use": "Warning message"
+        },
+        {
+          "name": "Web",
+          "source": "Custom",
+          "use": "Web server, website"
+        },
+        {
+          "name": "Wifi",
+          "source": "Custom",
+          "use": "Wi-Fi, wireless network"
+        },
+        {
+          "name": "Windows",
+          "source": "Custom",
+          "use": "Windows"
+        }
+      ]
+    }
+  ]
+}
