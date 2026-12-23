@@ -278,15 +278,11 @@ private Q_SLOTS:
         snapshot(u"info-panel"_s);
 
         app::Pane *pane = tab->activePane();
-        std::unique_ptr<QMenu> menu;
-        const auto entry = [tab, &menu] {
-            menu.reset(tab->sessionMenu());
-            return menu->findChild<QAction *>(u"keepAlive"_s);
-        };
+        const auto entry = [tab] { return tab->findChild<QToolButton *>(u"keepAlive"_s); };
         // A new host has it off.
         QVERIFY(entry() && !entry()->isChecked());
         QCOMPARE(pane->sshConnection()->keepAlive(), 0);
-        entry()->trigger();
+        entry()->click();
         QVERIFY(pane->keepAlive());
         QVERIFY(entry()->isChecked());
         QCOMPARE(pane->sshConnection()->keepAlive(), core::DefaultKeepAlive);

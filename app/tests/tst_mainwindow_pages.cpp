@@ -7,6 +7,7 @@
 #include "app/KeychainTab.h"
 #include "app/Pages.h"
 #include "app/QuickConnect.h"
+#include "app/TerminalTab.h"
 #include "ui/Icons.h"
 #include "ui/Widgets.h"
 
@@ -63,6 +64,19 @@ private Q_SLOTS:
         QCOMPARE(tabs()->count(), 1);
         QCOMPARE(tabs()->tabText(0), u"Production"_s);
         snapshot(u"collection-page"_s);
+    }
+
+    /// The first click of a double click opens the host's page; the session then takes its tab.
+    void doubleClickTakesThePage()
+    {
+        Q_EMIT sidebar()->hostClicked(m_serial);
+        QCOMPARE(tabs()->count(), 1);
+        Q_EMIT sidebar()->hostDoubleClicked(m_serial);
+        QCOMPARE(tabs()->count(), 1);
+        QVERIFY(qobject_cast<app::TerminalTab *>(currentTab()));
+        QVERIFY(!tabs()->isPreview(0));
+        Q_EMIT tabs()->tabCloseRequested(0);
+        QCOMPARE(tabs()->count(), 0);
     }
 
     /// Edit turns the page tab into the editor; Cancel closes it.
@@ -444,52 +458,60 @@ private Q_SLOTS:
         Q_EMIT tabs()->tabCloseRequested(tabs()->currentIndex());
     }
 
-    /// Below 900 px the sidebar hides and is shown over the content until a host is chosen;
-    /// below 600 px it covers the window; a wide window has it beside the content again. The
-    /// sidebar button shows the glyph of what a click does.
+    /// The sidebar is hidden by the button in its header and shown by the one that starts the tab
+    /// strip while it is hidden. Below 900 px it hides and is shown over the content until a host
+    /// is chosen; below 600 px it covers the window; a wide window has it beside the content again.
     void narrowWindow()
     {
         const QSize wide = m_window->size();
-        QToolButton *toggle = nullptr;
-        for (QToolButton *b : m_window->findChildren<QToolButton *>()) {
-            if (b->toolTip().startsWith(app::MainWindow::tr("Show or hide the sidebar"))) {
-                toggle = b;
-            }
-        }
-        QVERIFY(toggle);
-        const auto showsGlyph = [toggle](const QString &name) {
-            const QSize size(32, 32);
-            return toggle->icon().pixmap(size).toImage() == ui::icon(name).pixmap(size).toImage();
-        };
-        QVERIFY(showsGlyph(u"SidebarHide"_s));
-        toggle->click();
+        auto *show = m_window->findChild<QToolButton *>(u"showSidebar"_s);
+        auto *hide = m_window->findChild<QToolButton *>(u"hideSidebar"_s);
+        QVERIFY(show && hide);
+        QVERIFY(sidebar()->isAncestorOf(hide));
+        // The two panels and their header rows are level.
+        const QWidget *strip = tabs()->parentWidget();
+        QCOMPARE(sidebar()->mapTo(m_window.get(), QPoint()).y(),
+                 strip->mapTo(m_window.get(), QPoint()).y());
+        QCOMPARE(hide->mapTo(m_window.get(), hide->rect().center()).y(),
+                 strip->mapTo(m_window.get(), strip->rect().center()).y());
+        QVERIFY(hide->isVisible() && !show->isVisible());
+        // The header's controls keep clear of the panel's edges.
+        QVERIFY(hide->height() < strip->height());
+        // The keyboard's focus follows to the button that takes over.
+        hide->setFocus(Qt::TabFocusReason);
+        QTest::keyClick(hide, Qt::Key_Space);
         QVERIFY(!sidebar()->isVisible());
-        QVERIFY(showsGlyph(u"SidebarShow"_s));
-        toggle->click();
-        QVERIFY(showsGlyph(u"SidebarHide"_s));
+        QVERIFY(show->isVisible() && show->hasFocus());
+        snapshot(u"sidebar-hidden"_s);
+        QTest::keyClick(show, Qt::Key_Space);
+        QVERIFY(hide->isVisible() && !show->isVisible() && hide->hasFocus());
         // The window still keeps the width its closed tabs needed until the event loop has run.
         QTRY_VERIFY(m_window->minimumWidth() <= 760);
         m_window->resize(760, wide.height());
         QTRY_VERIFY(!sidebar()->isVisible());
-        QVERIFY(showsGlyph(u"SidebarShow"_s));
-        toggle->click();
-        QVERIFY(sidebar()->isVisible());
-        QVERIFY(showsGlyph(u"SidebarHide"_s));
+        QVERIFY(show->isVisible());
+        snapshot(u"narrow-hidden"_s);
+        show->click();
+        QVERIFY(sidebar()->isVisible() && hide->isVisible());
+        QVERIFY(!show->isVisible());
         QVERIFY(!qobject_cast<QSplitter *>(sidebar()->parentWidget()));
         QVERIFY(sidebar()->width() < 600);
         snapshot(u"narrow-sidebar"_s);
         Q_EMIT sidebar()->hostClicked(m_web1);
         QVERIFY(!sidebar()->isVisible());
-        QVERIFY(showsGlyph(u"SidebarShow"_s));
+        QVERIFY(show->isVisible());
         m_window->resize(520, wide.height());
         QTRY_COMPARE(m_window->width(), 520);
-        toggle->click();
+        show->click();
         QVERIFY(sidebar()->width() > 450);
-        toggle->click();
+        snapshot(u"one-pane-sidebar"_s);
+        // Over the whole window, the sidebar's own button puts it away.
+        QVERIFY(hide->isVisible());
+        QTest::mouseClick(hide, Qt::LeftButton);
         QVERIFY(!sidebar()->isVisible());
         m_window->resize(wide);
         QTRY_VERIFY(sidebar()->isVisible());
-        QVERIFY(showsGlyph(u"SidebarHide"_s));
+        QVERIFY(hide->isVisible() && !show->isVisible());
         QVERIFY(qobject_cast<QSplitter *>(sidebar()->parentWidget()));
         Q_EMIT tabs()->tabCloseRequested(tabs()->currentIndex());
     }

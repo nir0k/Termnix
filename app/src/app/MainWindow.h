@@ -109,6 +109,8 @@ private:
     void editCollection(const QString &id, const QString &parentId, QWidget *page = nullptr);
     /// Returns the unused page tab, made current, or a new one.
     LaunchPage *pageTab();
+    /// Returns the open page of a saved host, or nullptr.
+    LaunchPage *hostPage(const QString &id) const;
     /// Opens a Files tab of an SSH host; a page tab given in @p page becomes it.
     ///
     /// @param host The host; an unsaved host is a quick connection.
@@ -180,7 +182,10 @@ private:
     void cycleFocus(int step);
     /// Shows or hides the sidebar: beside the content in a wide window, over it in a narrow one.
     void setSidebarShown(bool shown);
-    /// Gives the sidebar button the glyph of what a click does: hide the sidebar or show it.
+    /// Shows or hides the sidebar from one of its two buttons. The button pressed goes out of
+    /// sight, so keyboard focus it had moves to the other one.
+    void toggleSidebarByButton(bool shown);
+    /// Shows the tab strip's sidebar button only while the sidebar is hidden.
     void updateSidebarButton();
     /// Puts the sidebar beside the content (wide) or takes it out to lie over it (narrow), as
     /// the window's width asks.
@@ -242,7 +247,10 @@ private:
     TabBar *m_tabs;
     QStackedWidget *m_stack;
     StartPage *m_start;
+    /// The button in the tab strip that shows the hidden sidebar.
     QToolButton *m_sidebarButton;
+    /// The button in the sidebar's header that hides it.
+    QToolButton *m_sidebarHide;
     QToolButton *m_tabList;
     ui::Toast *m_toast{nullptr};
 };

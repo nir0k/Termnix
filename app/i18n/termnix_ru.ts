@@ -3891,6 +3891,10 @@ Trust it if it is the key of the server you connect to.</source>
 <context>
     <name>app::Sidebar</name>
     <message>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
         <source>Search hosts and collections</source>
         <translation>Поиск хостов и коллекций</translation>
     </message>
@@ -4131,10 +4135,6 @@ Trust it if it is the key of the server you connect to.</source>
     <message>
         <source>Holds the line in the break state for a quarter of a second</source>
         <translation>Держит линию в состоянии break четверть секунды</translation>
-    </message>
-    <message>
-        <source>Find in the terminal</source>
-        <translation>Найти в терминале</translation>
     </message>
     <message>
         <source>Type in all panes</source>

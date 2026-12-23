@@ -90,6 +90,7 @@ void TerminalTab::refreshHeader()
     m_subtitle->setVisible(!subtitle.isEmpty());
     refreshFilesButton();
     refreshInfoButton();
+    refreshSessionButtons();
     refreshSerial();
     m_broadcastButton->setVisible(split);
     m_broadcastBar->setVisible(m_broadcast && split);
@@ -97,6 +98,21 @@ void TerminalTab::refreshHeader()
         text->setText(
             tr("Typing goes to all %n panes.", nullptr, static_cast<int>(panes().size())));
     }
+}
+
+void TerminalTab::refreshSessionButtons()
+{
+    const Pane *pane = activePane();
+    m_reconnectButton->setVisible(pane);
+    const bool ssh = pane && pane->host().protocol == core::Protocol::Ssh;
+    m_keepAliveButton->setVisible(ssh);
+    if (!ssh) {
+        return;
+    }
+    m_keepAliveButton->setChecked(pane->keepAlive());
+    m_keepAliveButton->setToolTip(pane->keepAlive()
+                                      ? tr("Keep-alive: every %1 s").arg(pane->keepAliveInterval())
+                                      : tr("Keep-alive"));
 }
 
 void TerminalTab::refreshSerial()
@@ -192,17 +208,7 @@ QMenu *TerminalTab::sessionMenu()
     const core::Host host = pane->host();
     auto *menu = new QMenu(this);
     menu->setObjectName(u"sessionMenu"_s);
-    menu->addAction(ui::icon(u"Reconnect"_s), tr("Reconnect"), pane, &Pane::reconnect);
     menu->addAction(ui::icon(u"Disconnect"_s), tr("Disconnect"), pane, &Pane::disconnectSession);
-    if (host.protocol == core::Protocol::Ssh) {
-        QAction *keepAlive = menu->addAction(
-            pane->keepAlive() ? tr("Keep-alive: every %1 s").arg(pane->keepAliveInterval())
-                              : tr("Keep-alive"));
-        keepAlive->setObjectName(u"keepAlive"_s);
-        keepAlive->setCheckable(true);
-        keepAlive->setChecked(pane->keepAlive());
-        connect(keepAlive, &QAction::triggered, pane, &Pane::setKeepAlive);
-    }
     menu->addSeparator();
     QAction *newTab = menu->addAction(ui::icon(u"Add"_s), tr("New tab for this host"), this,
                                       [this, host] { Q_EMIT hostTabRequested(host); });
@@ -216,6 +222,8 @@ QMenu *TerminalTab::sessionMenu()
                                                         : host.address);
     });
     menu->addSeparator();
+    QAction *find = menu->addAction(ui::icon(u"Search"_s), tr("Find…"), pane, &Pane::showFind);
+    find->setShortcut(Shortcuts::current()->keys(Action::Find).value(0));
     menu->addAction(tr("Clear scrollback"), pane, &Pane::clearScrollback);
     menu->addAction(tr("Reset terminal"), pane, &Pane::resetTerminal);
     return menu;

@@ -49,6 +49,7 @@ MainWindow::MainWindow(core::Library *library, Settings &settings, Locker *locke
     , m_stack(new QStackedWidget(this))
     , m_start(new StartPage(this))
     , m_sidebarButton(new QToolButton(this))
+    , m_sidebarHide(new QToolButton(this))
     , m_tabList(new QToolButton(this))
 
 {
@@ -56,10 +57,12 @@ MainWindow::MainWindow(core::Library *library, Settings &settings, Locker *locke
     // Only a window made translucent shows the desktop through its terminals; everything else in it
     // paints its own ground.
     setAttribute(Qt::WA_TranslucentBackground, m_terminal.opacity < 100);
-    m_root->setProperty("panelGround", true);
+    m_root->setProperty("windowGround", true);
     m_root->setAttribute(Qt::WA_StyledBackground);
     const ui::Theme &theme = *ui::Theme::current();
     auto *right = new QWidget(m_splitter);
+    right->setProperty("panelGround", true);
+    right->setAttribute(Qt::WA_StyledBackground);
     auto *rightLayout = new QVBoxLayout(right);
     rightLayout->setContentsMargins(0, 0, 0, 0);
     rightLayout->setSpacing(0);
@@ -67,10 +70,23 @@ MainWindow::MainWindow(core::Library *library, Settings &settings, Locker *locke
     strip->setProperty("tabStrip", true);
     strip->setAttribute(Qt::WA_StyledBackground);
     auto *stripLayout = new QHBoxLayout(strip);
-    stripLayout->setContentsMargins(theme.px(0.25), 0, theme.px(0.25), 0);
+    stripLayout->setContentsMargins(theme.px(0.4), 0, theme.px(0.4), 0);
     stripLayout->setSpacing(theme.px(0.25));
-    m_sidebarButton->setIconSize(QSize(theme.px(1.25), theme.px(1.25)));
-    Shortcuts::bindToolTip(m_sidebarButton, tr("Show or hide the sidebar"), Action::ToggleSidebar);
+    strip->setFixedHeight(theme.px(ui::PanelHeaderRem));
+    // The button that hides the sidebar lies in its header; while it is hidden, the one that shows
+    // it starts the tab strip.
+    for (QToolButton *button : {m_sidebarButton, m_sidebarHide}) {
+        button->setProperty("header", true);
+        button->setIconSize(QSize(theme.px(1.25), theme.px(1.25)));
+        button->setAccessibleName(tr("Show or hide the sidebar"));
+        Shortcuts::bindToolTip(button, tr("Show or hide the sidebar"), Action::ToggleSidebar);
+    }
+    m_sidebarButton->setObjectName(u"showSidebar"_s);
+    m_sidebarButton->setIcon(ui::icon(u"SidebarShow"_s));
+    m_sidebarHide->setObjectName(u"hideSidebar"_s);
+    m_sidebarHide->setIcon(
+        ui::icon(u"SidebarHide"_s, ui::IconTone::Idle, ui::IconSurface::Sidebar));
+    m_sidebar->addHeaderButton(m_sidebarHide);
     auto *add = new QToolButton(strip);
     add->setIcon(ui::icon(u"Add"_s));
     Shortcuts::bindToolTip(add, tr("Quick connect"), Action::QuickConnect);
@@ -88,13 +104,15 @@ MainWindow::MainWindow(core::Library *library, Settings &settings, Locker *locke
     m_splitter->addWidget(right);
     m_splitter->setStretchFactor(1, 1);
     m_splitter->setChildrenCollapsible(false);
-    // The sidebar and the content are rounded panels on the window's background, as in VS Code; the
-    // style sheet widens the handle to the same gap.
+    // The sidebar and the content with its tab strip are rounded panels on the window's ground, as
+    // in VS Code; the style sheet widens the handle to the same gap.
     const int gap = theme.px(0.4);
     m_splitter->setProperty("panels", true);
+    m_splitter->setProperty("windowPanels", true);
     m_splitter->setContentsMargins(gap, gap, gap, gap);
-    new ui::PanelCorners(m_sidebar);
-    new ui::PanelCorners(m_stack);
+    for (QWidget *panel : {static_cast<QWidget *>(m_sidebar), right}) {
+        new ui::PanelCorners(panel, ui::PanelCorners::AllCorners, ui::PanelCorners::Ground::Window);
+    }
     m_splitter->setSizes({theme.px(18), theme.px(60)});
     m_stack->setObjectName(u"tabPages"_s);
     auto *mainLayout = new QVBoxLayout(m_main);
@@ -105,8 +123,8 @@ MainWindow::MainWindow(core::Library *library, Settings &settings, Locker *locke
     setCentralWidget(m_root);
     m_toast = new ui::Toast(m_stack);
 
-    connect(m_sidebarButton, &QToolButton::clicked, this,
-            [this] { setSidebarShown(!m_sidebar->isVisible()); });
+    connect(m_sidebarButton, &QToolButton::clicked, this, [this] { toggleSidebarByButton(true); });
+    connect(m_sidebarHide, &QToolButton::clicked, this, [this] { toggleSidebarByButton(false); });
     connect(add, &QToolButton::clicked, this, [this] { quickConnect(); });
     connect(m_tabList, &QToolButton::clicked, this, &MainWindow::showTabList);
     connect(m_tabs, &QTabBar::currentChanged, this, &MainWindow::onCurrentChanged);

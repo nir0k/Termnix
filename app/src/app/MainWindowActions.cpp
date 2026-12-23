@@ -52,17 +52,26 @@ void MainWindow::openHost(const QString &id)
         }
         return;
     }
-    for (int i = 0; i < m_tabs->count(); ++i) {
-        auto *page = qobject_cast<LaunchPage *>(m_stack->widget(i + 1));
-        if (page && !id.isEmpty() && page->hostId() == id) {
-            m_tabs->setCurrentIndex(i);
-            return;
-        }
+    if (LaunchPage *open = hostPage(id)) {
+        m_tabs->setCurrentIndex(indexOf(open));
+        return;
     }
     LaunchPage *page = pageTab();
     page->showHost(id);
     refreshTab(page);
     onCurrentChanged(m_tabs->currentIndex());
+}
+
+LaunchPage *MainWindow::hostPage(const QString &id) const
+{
+    // A quick connection has no saved host; a collection's page has no host either.
+    for (int i = 1; i < m_stack->count() && !id.isEmpty(); ++i) {
+        auto *page = qobject_cast<LaunchPage *>(m_stack->widget(i));
+        if (page && page->hostId() == id) {
+            return page;
+        }
+    }
+    return nullptr;
 }
 
 LaunchPage *MainWindow::pageTab()
@@ -240,7 +249,8 @@ void MainWindow::connectHost(const core::Host &host, QWidget *page)
     }
     TerminalTab *tab = makeTerminalTab();
     tab->addHost(host);
-    putTab(tab, page);
+    // The session takes the place of the host's page, however it was asked for.
+    putTab(tab, page ? page : hostPage(host.id));
     refreshSessionStates();
 }
 
@@ -252,7 +262,8 @@ void MainWindow::doubleClickHost(const QString &id)
     }
     const DoubleClick action = m_settings.doubleClick();
     if (action == DoubleClick::Edit && m_library->isUnlocked(host->protection)) {
-        editHost(id);
+        // The first click of the two has just opened the host's page.
+        editHost(id, hostPage(id));
     } else if (action == DoubleClick::Files && host->protocol == core::Protocol::Ssh) {
         openFiles(*host);
     } else {
@@ -277,7 +288,7 @@ void MainWindow::openFiles(const core::Host &host, core::Sftp *sftp, const QStri
     }
     auto *tab = new FilesTab(m_library, host, sftp, path, this);
     wire(tab);
-    putTab(tab, page);
+    putTab(tab, page ? page : hostPage(host.id));
 }
 
 void MainWindow::connectCollection(const QString &id, QWidget *page)

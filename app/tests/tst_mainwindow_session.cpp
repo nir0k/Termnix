@@ -318,12 +318,11 @@ private Q_SLOTS:
         QTest::keyClick(findField(pane), Qt::Key_Escape);
         // The tooltips name the keys as they are now.
         const QString keys = QKeySequence(u"Ctrl+Alt+J"_s).toString(QKeySequence::NativeText);
-        bool named = false;
-        for (QToolButton *b : m_tab->findChildren<QToolButton *>()) {
-            named = named || b->toolTip() == app::TerminalTab::tr("Find in the terminal") +
-                                                 u" ("_s + keys + u')';
-        }
-        QVERIFY(named);
+        const std::unique_ptr<QMenu> menu(m_tab->sessionMenu());
+        QVERIFY(std::ranges::any_of(menu->actions(), [&keys](const QAction *a) {
+            return a->text() == app::TerminalTab::tr("Find…") &&
+                   a->shortcut().toString(QKeySequence::NativeText) == keys;
+        }));
         app::Shortcuts::current()->resetAll();
         Q_EMIT tabs()->tabCloseRequested(tabs()->currentIndex());
     }

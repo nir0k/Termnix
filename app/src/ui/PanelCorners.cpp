@@ -15,9 +15,10 @@ constexpr double RadiusRem = 0.6;
 
 } // namespace
 
-PanelCorners::PanelCorners(QWidget *panel, Corners corners)
+PanelCorners::PanelCorners(QWidget *panel, Corners corners, Ground ground)
     : QWidget(panel)
     , m_corners(corners)
+    , m_ground(ground)
 {
     setAttribute(Qt::WA_TransparentForMouseEvents);
     setFocusPolicy(Qt::NoFocus);
@@ -80,7 +81,8 @@ void PanelCorners::paintEvent(QPaintEvent * /*event*/)
     corners -= inside;
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
-    p.fillPath(corners, theme.roles().background);
+    p.fillPath(corners,
+               m_ground == Ground::Window ? windowGround(theme.roles()) : theme.roles().background);
 }
 
 } // namespace ui

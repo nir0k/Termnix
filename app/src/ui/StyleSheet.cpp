@@ -82,6 +82,8 @@ QToolButton:checked { background: {primaryContainer}; color: {onPrimaryContainer
 QToolButton:focus { border: 1px solid {primary}; }
 QToolButton::menu-indicator { image: none; }
 /* The title of a section that folds, in line with the titles of those that do not. */
+/* Controls in the header rows of the main window's panels are lower, to keep clear of the edges. */
+QToolButton[header="true"] { padding: {rem*0.25}px; min-height: {rem*1.25}px; }
 QToolButton[foldTitle="true"] { min-width: 0; min-height: 0; padding: {rem*0.15}px 0; font-weight: 500; }
 QToolButton[tabClose="true"] { min-width: 0; min-height: 0; padding: {rem*0.15}px; border-radius: {rem*0.25}px; }
 
@@ -140,7 +142,8 @@ QSpinBox::down-button { subcontrol-position: bottom right; border-bottom-right-r
 QSpinBox::up-button:hover, QSpinBox::down-button:hover { background: {hover}; }
 QSpinBox::up-arrow { image: url({images}/chevron-up.svg); width: {rem*0.7}px; height: {rem*0.7}px; }
 QSpinBox::down-arrow { image: url({images}/chevron-down.svg); width: {rem*0.7}px; height: {rem*0.7}px; }
-QWidget[pane="sidebar"] QLineEdit[search="true"] { background: {sidebarField}; border-color: {sidebarField}; color: {sidebarText}; }
+QWidget[pane="sidebar"] QLineEdit[search="true"] { background: {sidebarField}; border-color: {sidebarField}; color: {sidebarText};
+    padding-top: {rem*0.125}px; padding-bottom: {rem*0.125}px; min-height: {rem*1.25}px; }
 QWidget[pane="sidebar"] QLineEdit[search="true"]:focus { border-color: {primary}; }
 QComboBox QAbstractItemView {
     background: {surface}; border: 1px solid {outline}; padding: {rem*0.25}px;
@@ -295,10 +298,12 @@ QToolButton[crumb="true"] { border: none; background: transparent; padding: 0 {r
 QToolButton[crumb="true"]:hover { color: {primary}; }
 QWidget[filesPanel="true"] { background: {surface}; }
 QFrame[dropHint="true"] { border: 1px dashed {outline}; border-radius: {rem*0.5}px; }
-/* The main window's sidebar and content, the sides of the Files tab and the Files panel are
-   panels parted by a gap of the window's background. */
+/* The main window's sidebar and content are panels on a darker ground; inside a tab, the sides of
+   the Files tab and the Files panel are panels parted by a gap of the background. */
 QSplitter[panels="true"]::handle:horizontal { width: {rem*0.4}px; }
 QWidget[panelGround="true"] { background: {background}; }
+QWidget[windowGround="true"] { background: {windowGround}; }
+QSplitter[windowPanels="true"]::handle { background: {windowGround}; }
 QSplitter[panes="true"]::handle { background: {background}; }
 QSplitter[panes="true"]::handle:horizontal { width: 2px; }
 QSplitter[panes="true"]::handle:vertical { height: 2px; }
@@ -332,6 +337,7 @@ QString buildStyleSheet(const Roles &roles, const Roles &sidebar, int rem, const
         {QStringLiteral("primaryContainer"), roles.primaryContainer},
         {QStringLiteral("onPrimaryContainer"), roles.onPrimaryContainer},
         {QStringLiteral("background"), roles.background},
+        {QStringLiteral("windowGround"), windowGround(roles)},
         {QStringLiteral("surface"), roles.surface},
         {QStringLiteral("onSurface"), roles.onSurface},
         {QStringLiteral("onSurfaceVariant"), roles.onSurfaceVariant},

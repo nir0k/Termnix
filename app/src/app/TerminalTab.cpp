@@ -40,11 +40,12 @@ TerminalTab::TerminalTab(core::Library *library, QWidget *parent)
     , m_glyph(new QLabel(m_header))
     , m_title(new QLabel(m_header))
     , m_subtitle(new QLabel(m_header))
-    , m_filesButton(new QToolButton(m_header))
     , m_infoButton(new QToolButton(m_header))
-    , m_findButton(new QToolButton(m_header))
-    , m_broadcastButton(new QToolButton(m_header))
+    , m_filesButton(new QToolButton(m_header))
     , m_layoutButton(new QToolButton(m_header))
+    , m_broadcastButton(new QToolButton(m_header))
+    , m_reconnectButton(new QToolButton(m_header))
+    , m_keepAliveButton(new QToolButton(m_header))
     , m_menuButton(new QToolButton(m_header))
     , m_line(new QLabel(m_header))
     , m_baud(new QComboBox(m_header))
@@ -93,14 +94,17 @@ TerminalTab::TerminalTab(core::Library *library, QWidget *parent)
         button->setToolTip(tip);
         head->addWidget(button);
     };
-    tool(m_filesButton, u"Folder"_s, QString());
-    m_filesButton->setCheckable(true);
     tool(m_infoButton, u"Info"_s, QString());
     m_infoButton->setCheckable(true);
-    tool(m_findButton, u"Search"_s, QString());
-    Shortcuts::bindToolTip(m_findButton, tr("Find in the terminal"), Action::Find);
-    tool(m_broadcastButton, u"Keyboard"_s, tr("Type in all panes"));
+    tool(m_filesButton, u"Folder"_s, QString());
+    m_filesButton->setCheckable(true);
     tool(m_layoutButton, u"Split"_s, tr("Split: 2, 3 or 4 panes"));
+    tool(m_broadcastButton, u"Keyboard"_s, tr("Type in all panes"));
+    tool(m_reconnectButton, u"Reconnect"_s, tr("Reconnect"));
+    m_reconnectButton->setObjectName(u"reconnect"_s);
+    tool(m_keepAliveButton, u"Pulse"_s, QString());
+    m_keepAliveButton->setObjectName(u"keepAlive"_s);
+    m_keepAliveButton->setCheckable(true);
     tool(m_menuButton, u"More"_s, tr("More"));
     m_broadcastButton->setCheckable(true);
 
@@ -138,7 +142,16 @@ TerminalTab::TerminalTab(core::Library *library, QWidget *parent)
     connect(m_layoutButton, &QToolButton::clicked, this, &TerminalTab::openLayoutMenu);
     connect(m_filesButton, &QToolButton::clicked, this, &TerminalTab::toggleFiles);
     connect(m_infoButton, &QToolButton::clicked, this, &TerminalTab::toggleInfo);
-    connect(m_findButton, &QToolButton::clicked, this, &TerminalTab::showFind);
+    connect(m_reconnectButton, &QToolButton::clicked, this, [this] {
+        if (Pane *pane = activePane()) {
+            pane->reconnect();
+        }
+    });
+    connect(m_keepAliveButton, &QToolButton::clicked, this, [this](bool on) {
+        if (Pane *pane = activePane()) {
+            pane->setKeepAlive(on);
+        }
+    });
     connect(m_menuButton, &QToolButton::clicked, this, &TerminalTab::openMenu);
     connect(m_baud, &QComboBox::activated, this, [this](int index) {
         if (Pane *pane = activePane()) {

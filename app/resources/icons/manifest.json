@@ -247,6 +247,11 @@
           "use": "Play or start"
         },
         {
+          "name": "Pulse",
+          "source": "Custom",
+          "use": "Keep-alive of a session"
+        },
+        {
           "name": "Printer",
           "source": "Custom",
           "use": "Printer"

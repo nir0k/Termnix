@@ -5,7 +5,6 @@
 
 #include "app/MainWindow.h"
 #include "app/Sidebar.h"
-#include "ui/Icons.h"
 #include "ui/Theme.h"
 
 #include <QApplication>
@@ -46,12 +45,20 @@ void MainWindow::setSidebarShown(bool shown)
     updateSidebarButton();
 }
 
+void MainWindow::toggleSidebarByButton(bool shown)
+{
+    const QToolButton *pressed = shown ? m_sidebarButton : m_sidebarHide;
+    const bool focused = pressed->hasFocus();
+    setSidebarShown(shown);
+    if (focused) {
+        (shown ? m_sidebarHide : m_sidebarButton)->setFocus(Qt::TabFocusReason);
+    }
+}
+
 void MainWindow::updateSidebarButton()
 {
     // isHidden() also answers before the window itself is on the screen.
-    const bool hidden = m_sidebar->isHidden();
-    m_sidebarButton->setIcon(
-        ui::icon(hidden ? QStringLiteral("SidebarShow") : QStringLiteral("SidebarHide")));
+    m_sidebarButton->setVisible(m_sidebar->isHidden());
 }
 
 void MainWindow::closeOverlay()
@@ -115,8 +122,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
         if (event->type() == QEvent::MouseButtonPress) {
             auto *widget = qobject_cast<QWidget *>(watched);
             if (widget && widget->window() == this && widget != m_sidebar &&
-                !m_sidebar->isAncestorOf(widget) &&
-                widget != static_cast<QWidget *>(m_sidebarButton)) {
+                !m_sidebar->isAncestorOf(widget)) {
                 setSidebarShown(false);
             }
         } else if (event->type() == QEvent::KeyPress &&

@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QWidget>
 
+class QHBoxLayout;
 class QLineEdit;
 class QShortcut;
 class QStandardItem;
@@ -31,6 +32,9 @@ class Sidebar : public QWidget
 public:
     explicit Sidebar(core::Library *library, QWidget *parent = nullptr);
 
+    /// Puts a button of the window at the end of the header row, after the New button; the sidebar
+    /// takes it over.
+    void addHeaderButton(QToolButton *button);
     /// Marks the host or collection of the current tab; empty ids clear the mark.
     void setCurrent(const QString &hostId, const QString &collectionId);
     /// Highlights the keychain's button while the keychain is the current tab.
@@ -120,6 +124,10 @@ private:
               const QString &targetId, const QString &beforeId);
 
     core::Library *m_library;
+    /// The header row: search and New, level with the content's tab strip.
+    QHBoxLayout *m_header = nullptr;
+    /// The New button, which the header's buttons follow.
+    QToolButton *m_add = nullptr;
     QLineEdit *m_search;
     class SidebarModel *m_model;
     class SidebarDelegate *m_delegate;

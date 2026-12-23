@@ -196,6 +196,8 @@ private:
     void refreshFilesButton();
     /// Shows the Info & status button for an active SSH session, checked while the panel is open.
     void refreshInfoButton();
+    /// Shows the Reconnect and Keep-alive buttons for the active pane, with its state.
+    void refreshSessionButtons();
     /// Shows the line settings, the baud rate and Send break while the active pane is serial.
     void refreshSerial();
 
@@ -215,11 +217,12 @@ private:
     QLabel *m_glyph;
     QLabel *m_title;
     QLabel *m_subtitle;
-    QToolButton *m_filesButton;
     QToolButton *m_infoButton;
-    QToolButton *m_findButton;
-    QToolButton *m_broadcastButton;
+    QToolButton *m_filesButton;
     QToolButton *m_layoutButton;
+    QToolButton *m_broadcastButton;
+    QToolButton *m_reconnectButton;
+    QToolButton *m_keepAliveButton;
     QToolButton *m_menuButton;
     /// The device and line settings of the active serial pane.
     QLabel *m_line;

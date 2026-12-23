@@ -152,6 +152,12 @@ QColor mix(const QColor &color, float alpha, const QColor &over)
                             channel(color.blueF(), over.blueF()));
 }
 
+QColor windowGround(const Roles &roles)
+{
+    // Dark backgrounds are close to black already and need a larger share of it to differ.
+    return mix(QColor(Qt::black), roles.dark ? 0.65F : 0.08F, roles.background);
+}
+
 double contrast(const QColor &a, const QColor &b)
 {
     const double first = luminance(a);

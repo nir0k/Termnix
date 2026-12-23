@@ -49,6 +49,13 @@ struct Roles
 /// @return The resulting opaque colour.
 QColor mix(const QColor &color, float alpha, const QColor &over);
 
+/// Returns the colour of the main window's ground, on which its sidebar and content lie as panels:
+/// the background darkened enough for the panels, whose headers take the background itself, to
+/// stand out from it without lines.
+///
+/// @param roles The roles of the variant being shown.
+QColor windowGround(const Roles &roles);
+
 /// The contrast that text needs on its background, and the one that icons and marks need (WCAG).
 inline constexpr double TextContrast = 4.5;
 inline constexpr double MarkContrast = 3.0;

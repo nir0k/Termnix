@@ -5,6 +5,7 @@
 #include "core/Connector.h"
 #include "core/Library.h"
 #include "ui/Icons.h"
+#include "ui/PanelCorners.h"
 #include "ui/Theme.h"
 
 #include <QFrame>
@@ -34,14 +35,19 @@ Sidebar::Sidebar(core::Library *library, QWidget *parent)
     const ui::Theme &theme = *ui::Theme::current();
     // The footer's line runs the full width; the rest keeps a margin on both sides.
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, theme.px(0.6), 0, 0);
+    layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(theme.px(0.4));
     const int side = theme.px(0.5);
 
-    auto *top = new QHBoxLayout;
-    top->setContentsMargins(side, 0, side, 0);
-    top->setSpacing(theme.px(0.35));
-    m_search->setPlaceholderText(tr("Search hosts and collections"));
+    auto *header = new QWidget(this);
+    header->setFixedHeight(theme.px(ui::PanelHeaderRem));
+    m_header = new QHBoxLayout(header);
+    m_header->setContentsMargins(side, 0, side, 0);
+    m_header->setSpacing(theme.px(0.35));
+    // The field shares its row with two buttons, so the hint is short and the tooltip says more.
+    m_search->setPlaceholderText(tr("Search"));
+    m_search->setToolTip(tr("Search hosts and collections"));
+    m_search->setAccessibleName(tr("Search hosts and collections"));
     m_search->setProperty("search", true);
     m_search->setClearButtonEnabled(true);
     // The placeholder is not styled by the style sheet; it follows the sidebar's colours here.
@@ -53,7 +59,9 @@ Sidebar::Sidebar(core::Library *library, QWidget *parent)
     };
     searchColours();
     connect(ui::Theme::current(), &ui::Theme::changed, m_search, searchColours);
-    auto *add = new QToolButton(this);
+    m_add = new QToolButton(header);
+    auto *add = m_add;
+    add->setProperty("header", true);
     add->setIcon(ui::icon(u"Add"_s, ui::IconTone::Primary, ui::IconSurface::Sidebar));
     add->setIconSize(QSize(theme.px(1.25), theme.px(1.25)));
     add->setToolTip(tr("New host or collection"));
@@ -64,9 +72,9 @@ Sidebar::Sidebar(core::Library *library, QWidget *parent)
     addMenu->addAction(ui::icon(u"Folder"_s), tr("New collection"), this,
                        [this] { Q_EMIT newCollectionRequested(QString()); });
     add->setMenu(addMenu);
-    top->addWidget(m_search, 1);
-    top->addWidget(add);
-    layout->addLayout(top);
+    m_header->addWidget(m_search, 1);
+    m_header->addWidget(add);
+    layout->addWidget(header);
 
     m_tree->setModel(m_model);
     m_tree->setHeaderHidden(true);
@@ -165,6 +173,12 @@ Sidebar::Sidebar(core::Library *library, QWidget *parent)
     connect(ui::Theme::current(), &ui::Theme::changed, m_tree->viewport(),
             qOverload<>(&QWidget::update));
     rebuild();
+}
+
+void Sidebar::addHeaderButton(QToolButton *button)
+{
+    m_header->addWidget(button);
+    setTabOrder(m_add, button);
 }
 
 void Sidebar::setLockAvailable(bool available)
